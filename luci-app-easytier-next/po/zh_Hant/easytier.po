@@ -529,3 +529,25 @@ msgstr "停止"
 
 msgid "Stopping service..."
 msgstr "正在停止服務..."
+
+msgid "Connection Endpoints"
+msgstr "連線端點"
+
+msgid "Listener"
+msgstr "監聽"
+
+msgid "Outbound"
+msgstr "出站"
+
+msgid "Inbound"
+msgstr "入站"
+
+msgid "Default"
+msgstr "預設"
+
+msgid "Direct"
+msgstr "直連"
+
+msgid "more connections"
+msgstr "條其他連線"
+

@@ -529,3 +529,25 @@ msgstr ""
 
 msgid "Stopping service..."
 msgstr ""
+
+msgid "Connection Endpoints"
+msgstr ""
+
+msgid "Listener"
+msgstr ""
+
+msgid "Outbound"
+msgstr ""
+
+msgid "Inbound"
+msgstr ""
+
+msgid "Default"
+msgstr ""
+
+msgid "Direct"
+msgstr ""
+
+msgid "more connections"
+msgstr ""
+

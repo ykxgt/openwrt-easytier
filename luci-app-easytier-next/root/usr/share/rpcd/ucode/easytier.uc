@@ -152,12 +152,130 @@ function get_route_info_map(rpc_port) {
 	return route_map;
 }
 
+function extract_tunnel_url(u) {
+	if (u == null) return '';
+	if (type(u) === 'string') return '' + u;
+	if (type(u) === 'object' && u.url != null) return '' + u.url;
+	return '';
+}
+
+function hex_pad(v, width) {
+	let hex = '0123456789abcdef';
+	let n = +v || 0;
+	let s = '';
+	while (n > 0 && length(s) < width) {
+		s = substr(hex, int(n % 16), 1) + s;
+		n = int((n - (n % 16)) / 16);
+	}
+	while (length(s) < width) s = '0' + s;
+	return s;
+}
+
+function uuid_parts_to_string(u) {
+	if (type(u) !== 'object' || u == null) return '';
+	let p1 = +u.part1 || 0;
+	let p2 = +u.part2 || 0;
+	let p3 = +u.part3 || 0;
+	let p4 = +u.part4 || 0;
+	return hex_pad(p1, 8) + '-' + hex_pad(p2 >> 16, 4) + '-' + hex_pad(p2 & 65535, 4) + '-' + hex_pad(p3 >> 16, 4) + '-' + hex_pad(p3 & 65535, 4) + hex_pad(p4, 8);
+}
+
+function parse_peer_route_pairs(stdout) {
+	let data = null;
+	try {
+		data = json(join('\n', stdout));
+	} catch (e) {
+		return [];
+	}
+	if (type(data) !== 'array') return [];
+	let pairs = [];
+	// 多实例时输出为 [{ instance_id, instance_name, result: [...] }]，单实例时直接是 [PeerRoutePair, ...]
+	if (length(data) > 0 && data[0] != null && data[0].result != null) {
+		for (let i = 0; i < length(data); i++) {
+			let res = data[i].result;
+			if (type(res) === 'array') {
+				for (let j = 0; j < length(res); j++) push(pairs, res[j]);
+			}
+		}
+	} else {
+		pairs = data;
+	}
+	return pairs;
+}
+
+function fetch_peer_conns(rpc_port) {
+	let conn_map = {};
+	if (!access('/usr/bin/easytier-cli')) return conn_map;
+	let res = exec(cli_cmd(rpc_port, '-v peer'));
+	if (!(res.code == 0 && length(res.stdout) > 0)) return conn_map;
+	let pairs = parse_peer_route_pairs(res.stdout);
+	for (let i = 0; i < length(pairs); i++) {
+		let pair = pairs[i];
+		if (pair == null) continue;
+		let route = pair.route || {};
+		let peer = pair.peer || {};
+		let peer_id = (route.peer_id != null) ? ('' + route.peer_id) : ((peer.peer_id != null) ? ('' + peer.peer_id) : '');
+		let default_conn_id = uuid_parts_to_string(peer.default_conn_id);
+		let direct_set = {};
+		if (type(peer.directly_connected_conns) === 'array') {
+			for (let d = 0; d < length(peer.directly_connected_conns); d++) {
+				let dc = peer.directly_connected_conns[d];
+				let dc_id = '';
+				if (type(dc) === 'object') dc_id = uuid_parts_to_string(dc);
+				else if (dc != null) dc_id = '' + dc;
+				if (dc_id != '') direct_set[dc_id] = true;
+			}
+		}
+		let raw_conns = (type(peer.conns) === 'array') ? peer.conns : [];
+		let conns = [];
+		for (let c = 0; c < length(raw_conns); c++) {
+			let conn = raw_conns[c];
+			if (conn == null || conn.is_closed === true) continue;
+			let tunnel = conn.tunnel || {};
+			let local_url = extract_tunnel_url(tunnel.local_addr);
+			let remote_url = extract_tunnel_url(tunnel.remote_addr);
+			let resolved_url = extract_tunnel_url(tunnel.resolved_remote_addr);
+			if (local_url == '' && remote_url == '' && resolved_url == '') continue;
+			let stats = conn.stats || {};
+			let conn_id = (conn.conn_id != null) ? ('' + conn.conn_id) : '';
+			push(conns, {
+				conn_id: conn_id,
+				tunnel_type: trim(tunnel.tunnel_type || ''),
+				local_addr: local_url,
+				remote_addr: remote_url,
+				resolved_remote_addr: resolved_url,
+				is_client: conn.is_client === true,
+				is_default: (default_conn_id != '' && conn_id == default_conn_id),
+				is_direct: (conn_id != '' && direct_set[conn_id] === true),
+				loss_rate: (conn.loss_rate != null) ? conn.loss_rate : null,
+				rx_bytes: (stats.rx_bytes != null) ? stats.rx_bytes : null,
+				tx_bytes: (stats.tx_bytes != null) ? stats.tx_bytes : null
+			});
+		}
+		if (length(conns) == 0) continue;
+		// 默认连接排最前，其次直连连接
+		let ordered = [];
+		for (let pass = 0; pass < 3; pass++) {
+			for (let k = 0; k < length(conns); k++) {
+				let cn = conns[k];
+				let hit = (pass == 0 && cn.is_default) || (pass == 1 && !cn.is_default && cn.is_direct) || (pass == 2 && !cn.is_default && !cn.is_direct);
+				if (hit) push(ordered, cn);
+			}
+		}
+		if (peer_id != '') conn_map['id:' + peer_id] = ordered;
+		let host = trim(route.hostname || '');
+		if (host != '' && conn_map['host:' + host] == null) conn_map['host:' + host] = ordered;
+	}
+	return conn_map;
+}
+
 function fetch_peers(rpc_port, route_map) {
 	if (!access('/usr/bin/easytier-cli')) {
 		return { peers: [], raw: '' };
 	}
 
 	let rmap = route_map != null ? route_map : get_route_info_map(rpc_port);
+	let conn_map = fetch_peer_conns(rpc_port);
 	let json_res = exec(cli_cmd(rpc_port, '-o json peer'));
 	if (json_res.code == 0 && length(json_res.stdout) > 0) {
 		let j_data = null;
@@ -170,12 +288,14 @@ function fetch_peers(rpc_port, route_map) {
 				let item = j_data[i];
 				let p_ip = trim(item.cidr || item.ipv4 || '');
 				let p_host = trim(item.hostname || '');
+				let p_id = trim(item.id || '');
 				let p_ip_clean = split(p_ip, '/')[0];
 				let r_entry = rmap[p_ip] || rmap[p_ip_clean] || rmap[p_host] || {};
 				let proxy_cidrs = r_entry.proxy_cidrs || '';
 				let next_hop_hostname = r_entry.next_hop_hostname || '';
 				let next_hop_ipv4 = r_entry.next_hop_ipv4 || '';
 				let path_latency = r_entry.path_latency != null ? r_entry.path_latency : '';
+				let p_conns = (p_id != '' && conn_map['id:' + p_id] != null) ? conn_map['id:' + p_id] : (conn_map['host:' + p_host] || []);
 
 				push(peers, {
 					ipv4: p_ip,
@@ -191,7 +311,8 @@ function fetch_peers(rpc_port, route_map) {
 					tx: trim(item.tx_bytes || '-'),
 					tunnel: trim(item.tunnel_proto || '-'),
 					nat: trim(item.nat_type || '-'),
-					version: trim(item.version || '-')
+					version: trim(item.version || '-'),
+					conns: p_conns
 				});
 			}
 			return { peers: peers, raw: '' };
@@ -239,7 +360,8 @@ function fetch_peers(rpc_port, route_map) {
 					tx: trim(cols[6] || ''),
 					tunnel: trim(cols[7] || ''),
 					nat: trim(cols[8] || ''),
-					version: trim(cols[9] || '')
+					version: trim(cols[9] || ''),
+					conns: conn_map['host:' + peer_host] || []
 				});
 			}
 		}

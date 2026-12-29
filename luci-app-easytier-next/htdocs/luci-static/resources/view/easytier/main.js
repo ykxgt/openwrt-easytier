@@ -346,6 +346,120 @@ function injectTooltipStyle() {
 	document.head.appendChild(E('style', { id: 'et_custom_tooltip_style' }, css));
 }
 
+const CONN_PROTO_STYLES = {
+	udp: { fg: '#1d4ed8', bg: '#eff6ff', bd: '#bfdbfe' },
+	tcp: { fg: '#7c3aed', bg: '#f5f3ff', bd: '#ddd6fe' },
+	quic: { fg: '#0d9488', bg: '#f0fdfa', bd: '#99f6e4' },
+	wg: { fg: '#b45309', bg: '#fffbeb', bd: '#fde68a' },
+	ws: { fg: '#be185d', bg: '#fdf2f8', bd: '#fbcfe8' },
+	wss: { fg: '#be185d', bg: '#fdf2f8', bd: '#fbcfe8' }
+};
+
+function parseConnEndpoint(urlStr) {
+	if (urlStr == null) return null;
+	let s = String(urlStr).trim();
+	if (s === '') return null;
+	let scheme = '';
+	const sep = s.indexOf('://');
+	if (sep !== -1) {
+		scheme = s.slice(0, sep).toLowerCase();
+		s = s.slice(sep + 3);
+	}
+	const slash = s.indexOf('/');
+	if (slash !== -1) s = s.slice(0, slash);
+	let host = s;
+	let port = '';
+	if (s.charAt(0) === '[') {
+		const close = s.indexOf(']');
+		if (close !== -1) {
+			host = s.slice(0, close + 1);
+			if (s.charAt(close + 1) === ':') port = s.slice(close + 2);
+		}
+	} else {
+		const ci = s.lastIndexOf(':');
+		if (ci !== -1) {
+			host = s.slice(0, ci);
+			port = s.slice(ci + 1);
+		}
+	}
+	const bare = host.replace(/^\[/, '').replace(/\]$/, '').toLowerCase();
+	const isListener = (bare === '' || bare === '0.0.0.0' || bare === '::' || bare === '*');
+	return {
+		scheme: scheme,
+		host: host,
+		port: port,
+		text: host + (port !== '' ? (':' + port) : ''),
+		isListener: isListener
+	};
+}
+
+function describePeerConn(c) {
+	const conn = c || {};
+	const localEp = parseConnEndpoint(conn.local_addr);
+	const remoteEp = parseConnEndpoint(conn.resolved_remote_addr || conn.remote_addr);
+	const proto = String(conn.tunnel_type || (localEp && localEp.scheme) || (remoteEp && remoteEp.scheme) || '').trim().toLowerCase();
+	let localText = localEp ? localEp.text : '-';
+	if (localEp && localEp.isListener) localText = localText + ' (' + _('Listener') + ')';
+	const remoteText = remoteEp ? remoteEp.text : '-';
+	return {
+		proto: proto,
+		localText: localText,
+		remoteText: remoteText,
+		isClient: conn.is_client === true,
+		isDefault: conn.is_default === true,
+		isDirect: conn.is_direct === true
+	};
+}
+
+function renderConnProtoBadge(proto) {
+	const key = String(proto || '').trim().toLowerCase();
+	const st = CONN_PROTO_STYLES[key] || { fg: '#475569', bg: '#f1f5f9', bd: '#cbd5e1' };
+	return E('span', {
+		'style': 'display: inline-block; padding: 0 5px; font-size: 10.5px; font-family: monospace; font-weight: 600; text-transform: uppercase; border-radius: 3px; border: 1px solid ' + st.bd + '; background: ' + st.bg + '; color: ' + st.fg + '; line-height: 16px;'
+	}, key || '?');
+}
+
+function estimateSvgTextWidth(text, fontSize) {
+	const s = String(text == null ? '' : text);
+	let units = 0;
+	for (let i = 0; i < s.length; i++) {
+		units += (s.charCodeAt(i) > 0x7f) ? 1.05 : 0.62;
+	}
+	return Math.ceil(units * fontSize);
+}
+
+function renderPeerConnections(conns) {
+	const list = Array.isArray(conns) ? conns : [];
+	if (list.length === 0) return '-';
+
+	const lines = [];
+	for (let i = 0; i < list.length; i++) {
+		const d = describePeerConn(list[i]);
+		const dirText = d.isClient ? _('Outbound') : _('Inbound');
+		const tags = [dirText];
+		if (d.isDefault) tags.push(_('Default'));
+		if (d.isDirect) tags.push(_('Direct'));
+		const line = E('div', {
+			'style': 'display: flex; align-items: center; gap: 5px; white-space: nowrap; line-height: 18px;',
+			'title': tags.join(' · ')
+		}, [
+			renderConnProtoBadge(d.proto),
+			E('span', { 'style': 'font-family: monospace; font-size: 12px;' }, d.localText),
+			E('span', { 'style': 'color: #94a3b8; font-size: 12px;' }, '→'),
+			E('span', { 'style': 'font-family: monospace; font-size: 12px; font-weight: 600;' }, d.remoteText)
+		]);
+		lines.push(line);
+	}
+
+	if (lines.length === 1) return lines[0];
+
+	return E('div', { 'class': 'et-tooltip-wrap', 'style': 'display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px;' }, [
+		lines[0],
+		E('span', { 'style': "font-size: 10.5px; color: #64748b; font-weight: 600; border-bottom: 1px dashed #94a3b8; line-height: 14px;" }, '+' + (lines.length - 1) + ' ' + _('more connections')),
+		E('div', { 'class': 'et-tooltip-bubble', 'style': 'white-space: normal; max-width: 460px; line-height: 1.6; text-align: left;' }, lines.slice(1))
+	]);
+}
+
 function renderPeersTable(peerData) {
 	injectTooltipStyle();
 	let peers = [];
@@ -369,6 +483,7 @@ function renderPeersTable(peerData) {
 		{ title: _('Hostname'), minWidth: '110px' },
 		{ title: _('Proxy Networks'), minWidth: '110px' },
 		{ title: _('Cost'), minWidth: '70px' },
+		{ title: _('Connection Endpoints'), minWidth: '300px' },
 		{ title: _('Latency / Loss'), minWidth: '100px' },
 		{ title: _('RX / TX'), minWidth: '120px' },
 		{ title: _('Tunnel'), minWidth: '65px' },
@@ -413,9 +528,20 @@ function renderPeersTable(peerData) {
 				}, costStr);
 			}
 		} else if (costStr.toLowerCase() === 'p2p' || costStr.toLowerCase() === 'direct') {
-			costNode = E('span', {
+			const p2pBadge = E('span', {
 				'style': 'display: inline-block; padding: 1px 6px; font-size: 11px; font-weight: 600; color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 3px;'
 			}, costStr);
+			const pConns = Array.isArray(p.conns) ? p.conns : [];
+			if (pConns.length > 0) {
+				const dFirst = describePeerConn(pConns[0]);
+				const tipText = (dFirst.proto ? dFirst.proto.toUpperCase() + ' ' : '') + dFirst.localText + ' → ' + dFirst.remoteText;
+				costNode = E('div', { 'class': 'et-tooltip-wrap' }, [
+					p2pBadge,
+					E('div', { 'class': 'et-tooltip-bubble' }, tipText)
+				]);
+			} else {
+				costNode = p2pBadge;
+			}
 		}
 
 		const latencyVal = p.latency ? String(p.latency).trim() : '-';
@@ -456,6 +582,7 @@ function renderPeersTable(peerData) {
 			E('td', { 'class': 'cbi-value-field', 'style': tdStyle }, p.hostname ? String(p.hostname).trim() : '-'),
 			E('td', { 'class': 'cbi-value-field', 'style': tdStyle }, proxyNode),
 			E('td', { 'class': 'cbi-value-field', 'style': tdStyle }, costNode),
+			E('td', { 'class': 'cbi-value-field', 'style': tdStyle }, renderPeerConnections(p.conns)),
 			E('td', { 'class': 'cbi-value-field', 'style': tdStyle }, latLossNode),
 			E('td', { 'class': 'cbi-value-field', 'style': tdStyle }, trafficNode),
 			E('td', { 'class': 'cbi-value-field', 'style': tdStyle }, p.tunnel ? String(p.tunnel).trim() : '-'),
@@ -730,6 +857,26 @@ function renderTopologySvg(topoData, peerData) {
 		};
 		if (pIp) peerRouteInfoMap[pIp] = entry;
 		if (pHost) peerRouteInfoMap[pHost] = entry;
+	}
+
+	const peerConnMap = {};
+	for (let i = 0; i < peers.length; i++) {
+		const p = peers[i];
+		if (!p.cost || String(p.cost).trim().toLowerCase() === 'local') continue;
+		const pConns = Array.isArray(p.conns) ? p.conns : [];
+		if (pConns.length === 0) continue;
+		const pIp = p.ipv4 ? String(p.ipv4).trim().split('/')[0] : '';
+		const pHost = p.hostname ? String(p.hostname).trim() : '';
+		const connEntry = { conns: pConns, cost: p.cost || '-' };
+		if (pIp) peerConnMap[pIp] = connEntry;
+		if (pHost) peerConnMap[pHost.toLowerCase()] = connEntry;
+	}
+
+	function getNodePeerConnInfo(node) {
+		if (!node) return null;
+		const nIp = node.ipv4 ? String(node.ipv4).trim().split('/')[0] : '';
+		const nHost = node.hostname ? String(node.hostname).trim().toLowerCase() : '';
+		return (nIp && peerConnMap[nIp]) || (nHost && peerConnMap[nHost]) || null;
 	}
 
 	const nodeCount = nodes.length;
@@ -1043,6 +1190,10 @@ function renderTopologySvg(topoData, peerData) {
 		'style': 'position: absolute; top: 12px; left: 12px; display: none; align-items: center; gap: 8px; padding: 6px 12px; background: rgba(15, 23, 42, 0.88); color: #f8fafc; font-size: 11.5px; font-weight: 600; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); z-index: 10; backdrop-filter: blur(4px);'
 	});
 
+	const connPanel = E('div', {
+		'style': 'position: absolute; left: 12px; bottom: 12px; display: none; max-width: calc(100% - 24px); max-height: 46%; overflow: auto; padding: 8px 10px; background: rgba(15, 23, 42, 0.92); color: #f8fafc; font-size: 11.5px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); z-index: 11; backdrop-filter: blur(4px); box-sizing: border-box;'
+	});
+
 	function traceRouteToNode(targetNodeId) {
 		const res = {
 			activePathLinks: {},
@@ -1159,6 +1310,55 @@ function renderTopologySvg(topoData, peerData) {
 			pathBanner.replaceChildren.apply(pathBanner, bannerChildren);
 		} else {
 			pathBanner.style.display = 'none';
+		}
+
+		// 更新连接端点详情面板（悬停/选中节点，或悬停本端链路时显示）
+		let connPanelNode = null;
+		if (activeTargetId && !isFocusSelf) {
+			connPanelNode = nodes.find(function(n) { return String(n.node_id) === String(activeTargetId); });
+		} else if (!activeTargetId && hoveredLinkId && localNode) {
+			const hl = linkMap[hoveredLinkId];
+			if (hl) {
+				let otherNodeId = null;
+				if (String(hl.srcId) === String(localNode.node_id)) otherNodeId = hl.dstId;
+				else if (String(hl.dstId) === String(localNode.node_id)) otherNodeId = hl.srcId;
+				if (otherNodeId !== null) {
+					connPanelNode = nodes.find(function(n) { return String(n.node_id) === String(otherNodeId); });
+				}
+			}
+		}
+		const connPanelInfo = connPanelNode ? getNodePeerConnInfo(connPanelNode) : null;
+		const connPanelList = (connPanelInfo && connPanelInfo.conns) ? connPanelInfo.conns : [];
+		if (connPanelNode && connPanelList.length > 0) {
+			const cpHost = connPanelNode.hostname ? String(connPanelNode.hostname).trim() : '';
+			const cpIp = connPanelNode.ipv4 ? String(connPanelNode.ipv4).trim().split('/')[0] : '';
+			const cpTitle = (cpHost || cpIp || 'Peer') + (cpHost && cpIp ? ('  (' + cpIp + ')') : '');
+			const cpRows = [
+				E('div', { 'style': 'font-weight: 700; color: #f8fafc; margin-bottom: 4px; white-space: nowrap;' }, _('Connection Endpoints') + ' · ' + cpTitle)
+			];
+			for (let ci = 0; ci < connPanelList.length; ci++) {
+				const cpConn = connPanelList[ci] || {};
+				const cpDesc = describePeerConn(cpConn);
+				const cpTags = [cpDesc.isClient ? _('Outbound') : _('Inbound')];
+				if (cpDesc.isDefault) cpTags.push(_('Default'));
+				if (cpDesc.isDirect) cpTags.push(_('Direct'));
+				if (cpConn.loss_rate != null && !isNaN(Number(cpConn.loss_rate))) {
+					const lossPct = Number(cpConn.loss_rate) * 100;
+					if (lossPct > 0) cpTags.push(_('Loss Rate') + ' ' + lossPct.toFixed(1) + '%');
+				}
+				cpRows.push(E('div', { 'style': 'display: flex; align-items: center; gap: 6px; white-space: nowrap; line-height: 20px;' }, [
+					renderConnProtoBadge(cpDesc.proto),
+					E('span', { 'style': 'font-family: monospace;' }, cpDesc.localText),
+					E('span', { 'style': 'color: #94a3b8;' }, '→'),
+					E('span', { 'style': 'font-family: monospace; font-weight: 600;' }, cpDesc.remoteText),
+					E('span', { 'style': 'color: #94a3b8; font-size: 10.5px;' }, '· ' + cpTags.join(' · '))
+				]));
+			}
+			connPanel.replaceChildren.apply(connPanel, cpRows);
+			connPanel.style.display = 'block';
+		} else {
+			connPanel.style.display = 'none';
+			connPanel.replaceChildren();
 		}
 
 		const hasActivePath = Object.keys(activePathLinks).length > 0;
@@ -1445,10 +1645,56 @@ function renderTopologySvg(topoData, peerData) {
 			}, ipv4)
 		);
 
+		// 连接端点标签（主用连接：本地出口端口 → 对端出口端口）
+		const nodeConnInfo = !isSelf ? getNodePeerConnInfo(n) : null;
+		const nodeConns = (nodeConnInfo && nodeConnInfo.conns) ? nodeConnInfo.conns : [];
+		let nodeConnBlockH = 0;
+		if (nodeConns.length > 0) {
+			const dConn = describePeerConn(nodeConns[0]);
+			const connLine1 = (dConn.proto ? dConn.proto.toUpperCase() + ' ' : '') + dConn.localText;
+			let connLine2 = '→ ' + dConn.remoteText;
+			if (nodeConns.length > 1) connLine2 += ' (+' + (nodeConns.length - 1) + ')';
+			const connFont = 8.5;
+			const connBw = Math.max(76, Math.max(estimateSvgTextWidth(connLine1, connFont), estimateSvgTextWidth(connLine2, connFont)) + 12);
+			const connBh = 24;
+			const connBy = nodeR + 35;
+			nodeConnBlockH = connBh + 4;
+			gChildren.push(
+				createSvg('rect', {
+					'x': Math.round(-connBw / 2),
+					'y': connBy,
+					'width': connBw,
+					'height': connBh,
+					'rx': '4',
+					'fill': isDark ? '#0b2a4a' : '#eff6ff',
+					'stroke': isDark ? '#1d4ed8' : '#bfdbfe',
+					'stroke-width': '1'
+				}),
+				createSvg('text', {
+					'x': 0,
+					'y': connBy + 10,
+					'text-anchor': 'middle',
+					'font-family': 'monospace, sans-serif',
+					'font-size': String(connFont),
+					'font-weight': '600',
+					'fill': isDark ? '#93c5fd' : '#1d4ed8'
+				}, connLine1),
+				createSvg('text', {
+					'x': 0,
+					'y': connBy + 20,
+					'text-anchor': 'middle',
+					'font-family': 'monospace, sans-serif',
+					'font-size': String(connFont),
+					'font-weight': '600',
+					'fill': isDark ? '#bfdbfe' : '#1e40af'
+				}, connLine2)
+			);
+		}
+
 		// 代理子网标签
 		if (proxyCount > 0) {
 			for (let pIdx = 0; pIdx < proxyCount; pIdx++) {
-				const badgeY = nodeR + 35 + pIdx * 16;
+				const badgeY = nodeR + 35 + nodeConnBlockH + pIdx * 16;
 				const labelText = proxyList[pIdx];
 				const bw = Math.max(90, labelText.length * 6.5 + 12);
 				gChildren.push(
@@ -1778,7 +2024,7 @@ function renderTopologySvg(topoData, peerData) {
 	const graphContainer = E('div', {
 		'class': 'et-topo-container' + (isDark ? ' et-dark' : ''),
 		'style': 'position: relative; width: 100%; aspect-ratio: 1 / 1; min-height: 540px; max-height: 680px; overflow: hidden; background-size: 24px 24px; border: 1px solid #e2e8f0; border-radius: 6px;'
-	}, [pathBanner, toolbar, svgNode]);
+	}, [pathBanner, toolbar, svgNode, connPanel]);
 
 	const legend = E('div', {
 		'class': 'et-topo-legend' + (isDark ? ' et-dark' : ''),
