@@ -1,0 +1,30 @@
+{
+	"luci-app-easytier": {
+		"description": "Allow user access to EasyTier",
+		"read": {
+			"ubus": {
+				"easytier": [
+					"get_dashboard",
+					"get_status",
+					"get_peers",
+					"get_topology",
+					"get_logs",
+					"get_subroutes",
+					"read_config_file",
+					"check_config_file"
+				]
+			},
+			"uci": [ "easytier" ]
+		},
+		"write": {
+			"ubus": {
+				"easytier": [
+					"clear_logs",
+					"service_action",
+					"write_config_file"
+				]
+			},
+			"uci": [ "easytier" ]
+		}
+	}
+}

@@ -1,0 +1,531 @@
+msgid "(Drag to pan, scroll to zoom)"
+msgstr "（支援拖拽畫布平移，滾輪縮放視圖）"
+
+msgid "50 ~ 150ms (Good)"
+msgstr "50 ~ 150ms (良)"
+
+msgid "< 50ms (Optimal)"
+msgstr "< 50ms (優)"
+
+msgid "> 150ms (Fair)"
+msgstr "> 150ms (一般)"
+
+
+msgid "Action"
+msgstr "操作"
+
+msgid "Additional command-line parameters appended to easytier-core."
+msgstr "附加到 easytier-core 進程末尾的自定義參數。"
+
+msgid "Advanced Options"
+msgstr "進階設定"
+
+msgid "Allow WAN Access"
+msgstr "允許從 WAN 訪問"
+
+msgid "Allow other peers in the network to route their Internet traffic through this node (Corresponding flag: --enable-exit-node)."
+msgstr "允許網路中的其他對等節點透過本節點路由外網流量 (對應參數：--enable-exit-node)。"
+
+msgid "Allow resolving peer node domain names (such as hostname.et.net) without memorizing virtual IP addresses (Corresponding flag: --accept-dns). Automatically forwards DNS queries via dnsmasq. Note: If third-party DNS tools (e.g. MosDNS, AdGuard Home, SmartDNS) are active, ensure this domain zone is excluded from hijacking."
+msgstr "允許直接透過主機名解析節點 (對應參數：--accept-dns)。自動透過 dnsmasq 轉發解析請求至內置 DNS 伺服器 (100.100.100.101)。注意：若啟用了第三方 DNS 代理工具（如 MosDNS、AdGuard Home、SmartDNS 或分流插件），請確保將該網域區域加入直連/放行名單以防止被劫持導致解析失敗。"
+
+msgid "Automatically determine and assign a virtual IP address (Corresponding flag: -d, --dhcp)."
+msgstr "自動協商並分配虛擬網卡 IP 位址 (對應參數：-d, --dhcp)。"
+
+msgid "Automatically open and manage firewall traffic rules on WAN zone to allow incoming connections for external peers."
+msgstr "自動在 WAN 防火牆區域創建並管理通信規則，放行外部節點連接本節點的入站流量。"
+
+msgid "Clear Logs"
+msgstr "清空日誌"
+
+msgid "Client Version"
+msgstr "客戶端版本"
+
+msgid "Cloud Web Config"
+msgstr "雲端集中配置"
+
+msgid "Collecting data ..."
+msgstr "正在收集數據..."
+
+msgid "Collecting logs..."
+msgstr "正在收集日誌..."
+
+msgid "Command-line"
+msgstr "命令行參數"
+
+msgid "Configuration File"
+msgstr "配置檔案"
+
+msgid "Configuration File Path"
+msgstr "配置檔案路徑"
+
+msgid "Connected Peer Nodes"
+msgstr "已連線對等節點"
+
+msgid "Core Service Status"
+msgstr "核心服務狀態"
+
+msgid "Core Settings"
+msgstr "基本設定"
+
+msgid "Cost"
+msgstr "開銷"
+
+msgid "Custom Command Parameters"
+msgstr "自定義啟動參數"
+
+msgid "Directory to store SQLite database for easytier-web."
+msgstr "用於存放 easytier-web SQLite 資料庫檔案的目錄。"
+
+msgid "EasyTier"
+msgstr "EasyTier"
+
+msgid "EasyTier is a simple, secure, decentralized mesh VPN for intranet penetration, implemented in Rust."
+msgstr "EasyTier 是一款基於 Rust 實現的簡單、安全、去中心化的網狀異地組網工具。"
+
+msgid "Enable Core Service"
+msgstr "啟用核心服務"
+
+msgid "Enable DHCP IP Allocation"
+msgstr "啟用 DHCP 分配"
+
+msgid "Enable Exit Node"
+msgstr "作為出口節點"
+
+msgid "Enable Magic DNS"
+msgstr "啟用魔法 DNS"
+
+msgid "Enable Tunnel Traffic SNAT"
+msgstr "開啟隧道流量 SNAT"
+
+msgid "Enable Web Console Service"
+msgstr "啟用 Web 控制台服務"
+
+msgid "Enable multi-threaded packet processing for higher throughput (Corresponding flag: --multi-thread)."
+msgstr "啟用多線程數據包處理以提升高吞吐性能 (對應參數：--multi-thread)。"
+
+msgid "Encryption Algorithm"
+msgstr "加密演算法"
+
+msgid "Failed to load logs: %s"
+msgstr "載入日誌失敗：%s"
+
+msgid "Failed to load peers: %s"
+msgstr "載入對等節點失敗：%s"
+
+msgid "Failed to load topology: %s"
+msgstr "載入拓撲失敗：%s"
+
+msgid "HTTP listen port for easytier-web embedded web dashboard."
+msgstr "easytier-web 內建 Web 控制台的 HTTP 監聽連接埠。"
+
+msgid "Hostname"
+msgstr "主機名稱"
+
+msgid "Initial connection peer node URLs (Corresponding flag: -p, --peers)."
+msgstr "初始連線的對等節點位址 (對應參數：-p, --peers)。"
+
+msgid "Interface IPv4 Address"
+msgstr "虛擬 IPv4 位址"
+
+msgid "Interface IPv6 Address"
+msgstr "虛擬 IPv6 位址"
+
+msgid "Invalid URL format, must start with udp://, tcp://, ws://, or wss://"
+msgstr "URL 格式無效，必須以 udp://、tcp://、ws:// 或 wss:// 開頭"
+
+msgid "Invalid UUID format (e.g. %s)"
+msgstr "UUID 格式無效（示例：%s）"
+
+msgid "Latency"
+msgstr "延遲"
+
+msgid "Local Node Information"
+msgstr "本地節點資訊"
+
+msgid "Local service is not running."
+msgstr "本地服務未運行。"
+
+msgid "Log Actions"
+msgstr "日誌操作"
+
+msgid "Logs"
+msgstr "運行日誌"
+
+msgid "Logs cleared."
+msgstr "日誌已清空。"
+
+msgid "Loss Rate"
+msgstr "丟包率"
+
+msgid "Machine ID (UUID)"
+msgstr "設備唯一標識 (UUID)"
+
+msgid "Magic DNS Domain Zone"
+msgstr "魔法 DNS 網域區域"
+
+msgid "Multi-threaded Mode"
+msgstr "多線程模式"
+
+msgid "NAT Type"
+msgstr "NAT 類型"
+
+msgid "Network Name"
+msgstr "網路名稱"
+
+msgid "Network Secret"
+msgstr "網路密鑰"
+
+msgid "Network Topology"
+msgstr "網路拓撲"
+
+msgid "No connected remote peers found."
+msgstr "未找到已連線的遠端對等節點。"
+
+msgid "No logs available."
+msgstr "暫無可用的日誌記錄。"
+
+msgid "No topology data available."
+msgstr "暫無拓撲數據。"
+
+msgid "None"
+msgstr "無"
+
+msgid "Not Installed"
+msgstr "未安裝"
+
+msgid "Open Console"
+msgstr "開啟控制台"
+
+msgid "Peer Nodes"
+msgstr "對等節點"
+
+msgid "Port for local CLI and RPC management portal (Corresponding flag: --rpc-portal, listening on 127.0.0.1). In Configuration File or Cloud Web Config mode, keep this aligned with the actual RPC port for status monitoring and firewall sync."
+msgstr "本地 CLI 與 RPC 互動連接埠（對應參數：--rpc-portal，預設僅監聽 127.0.0.1）。在配置檔案或雲端集中配置模式下，請與實際 RPC 連接埠保持一致以確保狀態監控與防火牆同步正常。"
+
+msgid "Proxy Network"
+msgstr "子網代理"
+
+msgid "Proxy Networks"
+msgstr "子網代理"
+
+msgid "Public Discovery Node"
+msgstr "公共發現節點"
+
+msgid "Public discovery node URL (Corresponding flag: -e, --external-node)."
+msgstr "公共發現節點 URL (對應參數：-e, --external-node)。"
+
+msgid "RPC Management Port"
+msgstr "RPC 管理連接埠"
+
+msgid "RX"
+msgstr "RX"
+
+msgid "Refresh"
+msgstr "重新整理"
+
+msgid "Refresh Logs"
+msgstr "重新整理日誌"
+
+msgid "Refresh Topology"
+msgstr "重新整理拓撲"
+
+msgid "Remote web configuration server full URL (Corresponding flag: -w, --config-server). Must include protocol scheme, e.g. udp://127.0.0.1:22020/admin or udp://config-server.easytier.cn:22020/username."
+msgstr "遠端 Web 配置伺服器完整 URL（對應參數：-w, --config-server）。必須包含協定標頭，例如 udp://127.0.0.1:22020/admin 或 udp://config-server.easytier.cn:22020/username。"
+
+msgid "Reset View"
+msgstr "重置視圖"
+
+msgid "Restart"
+msgstr "重啟"
+
+msgid "Restarting service..."
+msgstr "正在重啟服務..."
+
+msgid "Running"
+msgstr "運行中"
+
+msgid "Running (Unmanaged)"
+msgstr "運行中 (非託管)"
+
+msgid "Service Status"
+msgstr "服務運行狀態"
+
+msgid "Settings"
+msgstr "配置"
+
+msgid "Specify the top-level domain zone for Magic DNS (Corresponding flag: --tld-dns-zone). Default is et.net. (FQDN ending with dot)."
+msgstr "指定魔法 DNS 的頂級網域區域 (對應參數：--tld-dns-zone)。預設值為 et.net.（以點結尾的 FQDN 根域）。"
+
+msgid "Startup Method"
+msgstr "啟動方式"
+
+msgid "Stopped"
+msgstr "已停止"
+
+msgid "Subnet CIDRs to proxy and announce through this node (Corresponding flag: -n, --proxy-networks). Select from the detected local subnets below or enter custom CIDRs."
+msgstr "透過此節點代理並通告的子網網段 (對應參數：-n, --proxy-networks)。可直接下拉選擇探測到的本地網段或手動輸入。"
+
+msgid "TUN Device Name"
+msgstr "虛擬網卡名稱"
+
+msgid "TX"
+msgstr "TX"
+
+msgid "The VPN network name to identify this virtual network (Corresponding flag: --network-name)."
+msgstr "VPN 虛擬網路名稱 (對應參數：--network-name)。"
+
+msgid "The secret phrase used to authorize and encrypt traffic (Corresponding flag: --network-secret)."
+msgstr "用於節點認證與加密的密鑰短語 (對應參數：--network-secret)。"
+
+msgid "The static IPv4 address of this node (Corresponding flag: -i, --ipv4). Ignored when DHCP is enabled."
+msgstr "本節點的靜態 IPv4 位址 (對應參數：-i, --ipv4)。啟用 DHCP 時自動忽略。"
+
+msgid "The static IPv6 address of this node (Corresponding flag: --ipv6)."
+msgstr "本節點的靜態 IPv6 位址 (對應參數：--ipv6)。"
+
+msgid "The web console may consume significant memory, please enable as needed."
+msgstr "Web 控制台可能會消耗較多記憶體，請按需啟用。"
+
+msgid "Topology Actions"
+msgstr "拓撲操作"
+
+msgid "Tunnel"
+msgstr "連線方式"
+
+msgid "Unique device identifier UUID in the cloud management console (Corresponding flag: --machine-id). Automatically generated on initial install. Changing UUID will automatically clear local cloud cache."
+msgstr "用於在雲端控制台中識別當前設備的唯一 UUID 識別碼 (對應參數：--machine-id)。初始化安裝時自動生成，修改更換 UUID 時將自動重置並清理雲端快取。"
+
+msgid "Use OpenWrt system firewall to manage NAT for EasyTier tunnel and subnet traffic. Disabling this option disables source address masquerading to preserve real source IPs of remote peers and subnets in the local network."
+msgstr "使用 OpenWrt 系統防火牆接管 EasyTier 虛擬網卡與子網轉發流量的 NAT。關閉此選項將禁用源位址偽裝，保留遠端對等節點及子網在本地局域網中的真實源 IP。"
+
+msgid "Version"
+msgstr "版本"
+
+msgid "Virtual IP"
+msgstr "虛擬 IP"
+
+msgid "Virtual Interface"
+msgstr "虛擬網卡"
+
+msgid "Virtual TUN network interface name (Corresponding flag: --dev-name)."
+msgstr "創建的虛擬 TUN 網卡介面名稱 (對應參數：--dev-name)。"
+
+msgid "Web Config Server URL"
+msgstr "雲端配置伺服器位址"
+
+msgid "Web Config Server URL cannot be empty."
+msgstr "雲端配置伺服器位址不能為空。"
+
+msgid "Web Console"
+msgstr "Web 控制台"
+
+msgid "Web Console Port"
+msgstr "控制台監聽連接埠"
+
+msgid "Web Console Status"
+msgstr "控制台服務狀態"
+
+msgid "Web Data Directory"
+msgstr "控制台數據目錄"
+
+msgid "Config Server Advertised Address"
+msgstr "設備接入通告位址"
+
+msgid "Optional address advertised in device enrollment commands (Corresponding flag: --config-server-host), such as host, host:port, or full URL (e.g. udp://et.example.com:22020)."
+msgstr "設備接入命令中通告的伺服器位址（對應參數：--config-server-host），適用於反代或 NAT 環境，支援網域、網域:連接埠或完整 URL（如 udp://et.example.com:22020）。"
+
+msgid "Zoom In"
+msgstr "放大"
+
+msgid "Zoom Out"
+msgstr "縮小"
+
+msgid "Reset Layout"
+msgstr "重設佈局"
+
+msgid "(Hover to highlight link, drag nodes/canvas to adjust)"
+msgstr "(懸停高亮鏈路，拖曳節點/畫布以調整)"
+
+msgid "All Links"
+msgstr "全部鏈路"
+
+msgid "Local Only"
+msgstr "僅本端"
+
+msgid "Show All Peer Links"
+msgstr "顯示所有對端連接線"
+
+msgid "Show Local Links Only"
+msgstr "僅聚焦本端連接線"
+
+msgid "Next Hop: %s (%s)"
+msgstr "下一跳中繼: %s (%s)"
+
+msgid "Next Hop: %s"
+msgstr "下一跳中繼: %s"
+
+msgid "Latency / Loss"
+msgstr "延遲 / 丟包"
+
+msgid "RX / TX"
+msgstr "接收 / 發送"
+
+msgid "(Hover/click node to trace path, drag to adjust)"
+msgstr "（懸停/點擊節點追蹤路徑，支援拖曳調整）"
+
+msgid "Clear selection"
+msgstr "清除選取"
+
+msgid "Local Node: %s"
+msgstr "本地節點: %s"
+
+msgid "Path"
+msgstr "路徑"
+
+msgid "Log Level"
+msgstr "日誌級別"
+
+msgid "Console log output verbosity level (Corresponding flag: --console-log-level)."
+msgstr "控制台日誌輸出詳細級別 (對應參數：--console-log-level)。"
+
+msgid "Off"
+msgstr "關閉"
+
+msgid "Absolute path to the TOML configuration file under /etc/easytier/ (Corresponding flag: -c, --config-file)."
+msgstr "位於 /etc/easytier/ 目錄下的 TOML 配置檔案絕對路徑（對應參數：-c, --config-file）。"
+
+msgid "Accelerate TCP traffic over lossy links via KCP (Corresponding flag: --enable-kcp-proxy)."
+msgstr "在高丟包鏈路上透過 KCP 加速 TCP 流量（對應參數：--enable-kcp-proxy）。"
+
+msgid "Accelerate TCP traffic over lossy links via QUIC (Corresponding flag: --enable-quic-proxy)."
+msgstr "在高丟包鏈路上透過 QUIC 加速 TCP 流量（對應參數：--enable-quic-proxy）。"
+
+msgid "Automatically assign a virtual IPv6 address (Corresponding flag: --dhcpv6)."
+msgstr "自動分配虛擬 IPv6 位址（對應參數：--dhcpv6）。"
+
+msgid "Close"
+msgstr "關閉"
+
+msgid "Compression Algorithm"
+msgstr "壓縮演算法"
+
+msgid "Configuration File Content"
+msgstr "配置檔案內容"
+
+msgid "Configuration Validation Failed"
+msgstr "配置校驗失敗"
+
+msgid "Configuration file saved. Click \"Save & Apply\" or restart service to take effect."
+msgstr "配置檔案已儲存，點擊儲存並套用或重啟服務後生效。"
+
+msgid "Configuration reloaded from file."
+msgstr "已從檔案重新載入配置。"
+
+msgid "Configuration syntax is valid."
+msgstr "配置語法校驗通過。"
+
+msgid "Custom Listener URLs"
+msgstr "自訂監聽位址"
+
+msgid "Custom hostname displayed in the virtual network and Magic DNS (Corresponding flag: --hostname). Leave blank to use the router system hostname."
+msgstr "在虛擬網路與 Magic DNS 中顯示的節點主機名稱（對應參數：--hostname），留空則使用路由器系統主機名稱。"
+
+msgid "DERP Map"
+msgstr "DERP 中繼映射"
+
+msgid "Default Connection Protocol"
+msgstr "預設連線協定"
+
+msgid "Default protocol used when connecting to peers (Corresponding flag: --default-protocol)."
+msgstr "連線對端節點時預設使用的傳輸協定（對應參數：--default-protocol）。"
+
+msgid "Disable Listeners"
+msgstr "停用監聽"
+
+msgid "Disallow relaying traffic for other networks (Corresponding flag: --private-mode)."
+msgstr "拒絕為其他未知網路中繼流量（對應參數：--private-mode）。"
+
+msgid "Do not listen on any port; suitable for client-only nodes (Corresponding flag: --no-listener)."
+msgstr "不監聽任何本機連接埠，適用於純用戶端節點（對應參數：--no-listener）。"
+
+msgid "Enable DHCPv6 Allocation"
+msgstr "自動分配 IPv6"
+
+msgid "Enable KCP Proxy"
+msgstr "啟用 KCP 代理加速"
+
+msgid "Enable QUIC Proxy"
+msgstr "啟用 QUIC 代理加速"
+
+msgid "Enable UDP FEC"
+msgstr "啟用 UDP FEC 前向糾錯"
+
+msgid "Enable bidirectional UDP forward error correction on lossy links (Corresponding flag: --enable-udp-fec). Requires support on both peers and increases bandwidth usage."
+msgstr "在丟包鏈路上啟用雙向 UDP 前向糾錯（對應參數：--enable-udp-fec），需兩端支援且會增加頻寬佔用。"
+
+msgid "Failed to save configuration file."
+msgstr "儲存配置檔案失敗。"
+
+msgid "HTTP(S) URL or local JSON file path for DERP relay networking (Corresponding flag: --derp-map)."
+msgstr "用於 DERP 中繼組網的 HTTP(S) 位址或本機 JSON 檔案路徑（對應參數：--derp-map）。"
+
+msgid "Latency-First Routing"
+msgstr "延遲優先路由"
+
+msgid "Listeners & Security"
+msgstr "監聽與安全邊界"
+
+msgid "Node Hostname"
+msgstr "節點主機名稱"
+
+msgid "Optional Linux fwmark applied to underlay sockets for policy routing isolation (Corresponding flag: --socket-mark), supports decimal or 0x hex."
+msgstr "為底層隧道 Socket 設定 Linux fwmark 標記以配合策略路由隔離（對應參數：--socket-mark），支援十進位或 0x 十六進位。"
+
+msgid "Optional listener addresses (Corresponding flag: -l, --listeners), e.g. udp://0.0.0.0:11010. Leave blank to use defaults."
+msgstr "自訂監聽位址清單（對應參數：-l, --listeners），如 udp://0.0.0.0:11010，留空使用預設監聽器。"
+
+msgid "Payload compression algorithm (Corresponding flag: --compression). LZO is lightweight for low-power routers."
+msgstr "資料載荷壓縮演算法（對應參數：--compression），低算力路由器推薦使用 LZO。"
+
+msgid "Prefer lowest-latency path instead of fewest hops (Corresponding flag: --latency-first)."
+msgstr "優先選擇最低延遲路徑而非最少跳數（對應參數：--latency-first）。"
+
+msgid "Private Mode"
+msgstr "私有模式"
+
+msgid "Reload File"
+msgstr "重新載入"
+
+msgid "Save File"
+msgstr "儲存檔案"
+
+msgid "Socket Mark (SO_MARK)"
+msgstr "底層 Socket 標記"
+
+msgid "System & Network Integration"
+msgstr "系統與網路整合"
+
+msgid "Transport & Routing"
+msgstr "傳輸與路由調優"
+
+msgid "Unknown validation error"
+msgstr "未知校驗錯誤"
+
+msgid "Validate Config"
+msgstr "校驗配置"
+
+msgid "Processing..."
+msgstr "處理中..."
+
+msgid "Start"
+msgstr "啟動"
+
+msgid "Starting service..."
+msgstr "正在啟動服務..."
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Stopping service..."
+msgstr "正在停止服務..."

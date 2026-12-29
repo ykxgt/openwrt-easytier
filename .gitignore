@@ -1,0 +1,6 @@
+.antigravitycli/
+dist/
+release-assets/
+*.zip
+*.apk
+*.ipk
