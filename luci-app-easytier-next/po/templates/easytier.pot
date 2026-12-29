@@ -548,6 +548,4 @@ msgstr ""
 msgid "Direct"
 msgstr ""
 
-msgid "more connections"
-msgstr ""
 

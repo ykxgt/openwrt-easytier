@@ -1,10 +1,10 @@
-name: Build EasyTier OpenWrt Packages (.apk & .ipk)
+name: Build EasyTier OpenWrt Packages (.apk)
 
 on:
   workflow_dispatch:
     inputs:
       openwrt_25_ver:
-        description: 'OpenWrt 25.x version (apk + ipk)'
+        description: 'OpenWrt 25.x version'
         default: '25.12.6'
   push:
     branches:
@@ -31,7 +31,7 @@ jobs:
       main_sha: ${{ steps.upstream.outputs.main_sha }}
       should_build: ${{ steps.upstream.outputs.should_build }}
     steps:
-      - name: Check upstream commits and latest release titles
+      - name: Check upstream commits and latest release title
         id: upstream
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -40,11 +40,9 @@ jobs:
           echo "main_sha=$MAIN_SHA" >> "$GITHUB_OUTPUT"
 
           TITLE_APK=$(gh release view latest-apk --repo "${{ github.repository }}" --json name -q '.name' 2>/dev/null || true)
-          TITLE_OPKG=$(gh release view latest-opkg --repo "${{ github.repository }}" --json name -q '.name' 2>/dev/null || true)
 
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] || \
-             [ "$TITLE_APK" != "OpenWrt 25.12 APK Packages (main:${MAIN_SHA})" ] || \
-             [ "$TITLE_OPKG" != "OpenWrt 25.12 OPKG Packages (main:${MAIN_SHA})" ]; then
+             [ "$TITLE_APK" != "OpenWrt 25.12 APK Packages (main:${MAIN_SHA})" ]; then
             echo "should_build=true" >> "$GITHUB_OUTPUT"
           else
             echo "should_build=false" >> "$GITHUB_OUTPUT"
@@ -60,56 +58,18 @@ jobs:
         include:
           # OpenWrt 25.12 (APK)
           - openwrt_ver: '25.12.6'
-            pkg_format: 'apk'
-            release_bucket: 'apk'
-            feed_branch: 'main'
             target: 'x86'
             subtarget: '64'
             arch_label: 'x86_64'
             include_noarch: 'true'
             runner: 'ubuntu-latest'
           - openwrt_ver: '25.12.6'
-            pkg_format: 'apk'
-            release_bucket: 'apk'
-            feed_branch: 'main'
             target: 'armsr'
             subtarget: 'armv8'
             arch_label: 'aarch64_generic'
             include_noarch: 'false'
             runner: 'ubuntu-latest'
           - openwrt_ver: '25.12.6'
-            pkg_format: 'apk'
-            release_bucket: 'apk'
-            feed_branch: 'main'
-            target: 'mediatek'
-            subtarget: 'filogic'
-            arch_label: 'aarch64_cortex-a53'
-            include_noarch: 'false'
-            runner: 'ubuntu-latest'
-
-          # OpenWrt 25.12 (OPKG / IPK)
-          - openwrt_ver: '25.12.6'
-            pkg_format: 'ipk'
-            release_bucket: 'opkg'
-            feed_branch: 'main'
-            target: 'x86'
-            subtarget: '64'
-            arch_label: 'x86_64'
-            include_noarch: 'true'
-            runner: 'ubuntu-latest'
-          - openwrt_ver: '25.12.6'
-            pkg_format: 'ipk'
-            release_bucket: 'opkg'
-            feed_branch: 'main'
-            target: 'armsr'
-            subtarget: 'armv8'
-            arch_label: 'aarch64_generic'
-            include_noarch: 'false'
-            runner: 'ubuntu-latest'
-          - openwrt_ver: '25.12.6'
-            pkg_format: 'ipk'
-            release_bucket: 'opkg'
-            feed_branch: 'main'
             target: 'mediatek'
             subtarget: 'filogic'
             arch_label: 'aarch64_cortex-a53'
@@ -150,7 +110,7 @@ jobs:
         working-directory: sdk
         run: |
           cp feeds.conf.default feeds.conf
-          echo "src-git easytier_feed https://github.com/${{ github.repository }}.git;${{ matrix.feed_branch }}" >> feeds.conf
+          echo "src-git easytier_feed https://github.com/${{ github.repository }}.git;main" >> feeds.conf
           ./scripts/feeds update -a
           ./scripts/feeds install -a -p easytier_feed
 
@@ -159,9 +119,9 @@ jobs:
         run: |
           # 解除 SDK Config-build.in 中隐藏只读开关的强绑定，避免 make defconfig 还原 =y
           if [ -f Config-build.in ]; then
-            awk -v pkg_fmt="${{ matrix.pkg_format }}" '
+            awk '
               /^config[[:space:]]+/ { sym=$2 }
-              (sym=="ALL" || sym=="ALL_KMODS" || sym=="ALL_NONSHARED" || (pkg_fmt=="ipk" && sym=="USE_APK")) && /^[[:space:]]+default[[:space:]]+y([[:space:]]|$)/ {
+              (sym=="ALL" || sym=="ALL_KMODS" || sym=="ALL_NONSHARED") && /^[[:space:]]+default[[:space:]]+y([[:space:]]|$)/ {
                 sub(/default[[:space:]]+y/, "default n")
               }
               { print }
@@ -176,11 +136,6 @@ jobs:
             echo '# CONFIG_ALL_KMODS is not set'
             echo '# CONFIG_ALL_NONSHARED is not set'
           } >> .config
-
-          if [ "${{ matrix.pkg_format }}" = "ipk" ]; then
-            sed -i '/^CONFIG_USE_APK=y$/d' .config
-            echo '# CONFIG_USE_APK is not set' >> .config
-          fi
 
           # 启用 LuCI 语言支持（简体中文）
           {
@@ -215,10 +170,6 @@ jobs:
           grep -E "CONFIG_USE_APK|CONFIG_ALL" .config || true
           echo "=== Selected i18n packages ==="
           grep -E "CONFIG_PACKAGE_luci-i18n" .config || true
-          if [ "${{ matrix.pkg_format }}" = "ipk" ] && grep -q '^CONFIG_USE_APK=y$' .config; then
-            echo "ERROR: CONFIG_USE_APK=y is still active in ipk build!"
-            exit 1
-          fi
 
           PKG_TARGETS=()
           for pkg_dir in feeds/easytier_feed/*/; do
@@ -233,18 +184,18 @@ jobs:
       - name: Collect built packages
         run: |
           mkdir -p dist/arch dist/noarch
-          PKG_EXT="${{ matrix.pkg_format }}"
+          PKG_EXT="apk"
 
           first_apk_inspected=0
           while IFS= read -r f; do
             is_noarch=0
             case "$f" in
-              */noarch/*|*_all.ipk)
+              */noarch/*)
                 is_noarch=1
                 ;;
             esac
 
-            if [ "$is_noarch" -eq 0 ] && [ "$PKG_EXT" = "apk" ] && [ -x sdk/staging_dir/host/bin/apk ]; then
+            if [ "$is_noarch" -eq 0 ] && [ -x sdk/staging_dir/host/bin/apk ]; then
               if [ "$first_apk_inspected" -eq 0 ]; then
                 echo "=== Sample apk adbdump ($f) ==="
                 sdk/staging_dir/host/bin/apk adbdump "$f" 2>/dev/null | head -n 30 || true
@@ -278,33 +229,27 @@ jobs:
 
       - name: Package artifacts for upload
         run: |
-          BUCKET="${{ matrix.release_bucket }}"
-          OUT_DIR="release-assets/${BUCKET}"
+          OUT_DIR="release-assets/apk"
           mkdir -p "$OUT_DIR"
-          PREFIX="openwrt-${{ steps.sdk.outputs.openwrt_ver }}-easytier-${{ matrix.pkg_format }}"
+          PREFIX="openwrt-${{ steps.sdk.outputs.openwrt_ver }}-easytier-apk"
           ARCH_LABEL="${{ matrix.arch_label }}"
-          PKG_EXT="${{ matrix.pkg_format }}"
 
           tar -czf "${OUT_DIR}/${PREFIX}-${ARCH_LABEL}.tar.gz" -C dist/arch .
-          for f in dist/arch/*."${PKG_EXT}"; do
+          for f in dist/arch/*.apk; do
             [ -f "$f" ] || continue
             base=$(basename "$f")
-            if [ "$PKG_EXT" = "apk" ]; then
-              cp -f "$f" "${OUT_DIR}/${base%.apk}_${ARCH_LABEL}.apk"
-            else
-              cp -f "$f" "${OUT_DIR}/${base}"
-            fi
+            cp -f "$f" "${OUT_DIR}/${base%.apk}_${ARCH_LABEL}.apk"
           done
 
           if [ "${{ matrix.include_noarch }}" = "true" ] && [ -n "$(ls -A dist/noarch)" ]; then
             tar -czf "${OUT_DIR}/${PREFIX}-noarch.tar.gz" -C dist/noarch .
-            cp -f dist/noarch/*."${PKG_EXT}" "${OUT_DIR}/"
+            cp -f dist/noarch/*.apk "${OUT_DIR}/"
           fi
 
       - name: Upload job artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: pkgs-${{ matrix.openwrt_ver }}-${{ matrix.release_bucket }}-${{ matrix.arch_label }}
+          name: pkgs-${{ matrix.openwrt_ver }}-apk-${{ matrix.arch_label }}
           path: release-assets/
 
   release:
@@ -318,34 +263,22 @@ jobs:
           path: artifacts
           merge-multiple: true
 
-      - name: Generate SHA256SUMS and publish split apk/opkg rolling Releases
+      - name: Generate SHA256SUMS and publish rolling apk Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           shopt -s nullglob
-          cd artifacts
-          for bucket in apk opkg; do
-            [ -d "$bucket" ] || continue
-            (
-              cd "$bucket"
-              if [ "$bucket" = "apk" ]; then
-                files=( *.apk *.tar.gz )
-                LABEL="APK"
-              else
-                files=( *.ipk *.tar.gz )
-                LABEL="OPKG"
-              fi
-              [ "${#files[@]}" -gt 0 ] || exit 0
-              sha256sum "${files[@]}" > SHA256SUMS.txt
+          cd artifacts/apk
+          files=( *.apk *.tar.gz )
+          [ "${#files[@]}" -gt 0 ] || { echo "ERROR: no apk artifacts found"; exit 1; }
+          sha256sum "${files[@]}" > SHA256SUMS.txt
 
-              TAG="latest-${bucket}"
-              TITLE="OpenWrt 25.12 ${LABEL} Packages (main:${{ needs.check-updates.outputs.main_sha }})"
-              NOTES="Built from https://github.com/${{ github.repository }} (main: ${{ needs.check-updates.outputs.main_sha }}) for OpenWrt 25.12 (${LABEL})."
+          TAG="latest-apk"
+          TITLE="OpenWrt 25.12 APK Packages (main:${{ needs.check-updates.outputs.main_sha }})"
+          NOTES="Built from https://github.com/${{ github.repository }} (main: ${{ needs.check-updates.outputs.main_sha }}) for OpenWrt 25.12 (APK)."
 
-              gh release delete "$TAG" --repo "${{ github.repository }}" --yes --cleanup-tag 2>/dev/null || true
-              gh release create "$TAG" "${files[@]}" SHA256SUMS.txt \
-                --repo "${{ github.repository }}" \
-                --title "$TITLE" \
-                --notes "$NOTES"
-            )
-          done
+          gh release delete "$TAG" --repo "${{ github.repository }}" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" "${files[@]}" SHA256SUMS.txt \
+            --repo "${{ github.repository }}" \
+            --title "$TITLE" \
+            --notes "$NOTES"

@@ -548,6 +548,4 @@ msgstr "預設"
 msgid "Direct"
 msgstr "直連"
 
-msgid "more connections"
-msgstr "條其他連線"
 

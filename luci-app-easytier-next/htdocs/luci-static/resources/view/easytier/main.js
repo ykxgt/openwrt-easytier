@@ -428,38 +428,6 @@ function estimateSvgTextWidth(text, fontSize) {
 	return Math.ceil(units * fontSize);
 }
 
-function renderPeerConnections(conns) {
-	const list = Array.isArray(conns) ? conns : [];
-	if (list.length === 0) return '-';
-
-	const lines = [];
-	for (let i = 0; i < list.length; i++) {
-		const d = describePeerConn(list[i]);
-		const dirText = d.isClient ? _('Outbound') : _('Inbound');
-		const tags = [dirText];
-		if (d.isDefault) tags.push(_('Default'));
-		if (d.isDirect) tags.push(_('Direct'));
-		const line = E('div', {
-			'style': 'display: flex; align-items: center; gap: 5px; white-space: nowrap; line-height: 18px;',
-			'title': tags.join(' · ')
-		}, [
-			renderConnProtoBadge(d.proto),
-			E('span', { 'style': 'font-family: monospace; font-size: 12px;' }, d.localText),
-			E('span', { 'style': 'color: #94a3b8; font-size: 12px;' }, '→'),
-			E('span', { 'style': 'font-family: monospace; font-size: 12px; font-weight: 600;' }, d.remoteText)
-		]);
-		lines.push(line);
-	}
-
-	if (lines.length === 1) return lines[0];
-
-	return E('div', { 'class': 'et-tooltip-wrap', 'style': 'display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px;' }, [
-		lines[0],
-		E('span', { 'style': "font-size: 10.5px; color: #64748b; font-weight: 600; border-bottom: 1px dashed #94a3b8; line-height: 14px;" }, '+' + (lines.length - 1) + ' ' + _('more connections')),
-		E('div', { 'class': 'et-tooltip-bubble', 'style': 'white-space: normal; max-width: 460px; line-height: 1.6; text-align: left;' }, lines.slice(1))
-	]);
-}
-
 function renderPeersTable(peerData) {
 	injectTooltipStyle();
 	let peers = [];
@@ -483,7 +451,6 @@ function renderPeersTable(peerData) {
 		{ title: _('Hostname'), minWidth: '110px' },
 		{ title: _('Proxy Networks'), minWidth: '110px' },
 		{ title: _('Cost'), minWidth: '70px' },
-		{ title: _('Connection Endpoints'), minWidth: '300px' },
 		{ title: _('Latency / Loss'), minWidth: '100px' },
 		{ title: _('RX / TX'), minWidth: '120px' },
 		{ title: _('Tunnel'), minWidth: '65px' },
@@ -582,7 +549,6 @@ function renderPeersTable(peerData) {
 			E('td', { 'class': 'cbi-value-field', 'style': tdStyle }, p.hostname ? String(p.hostname).trim() : '-'),
 			E('td', { 'class': 'cbi-value-field', 'style': tdStyle }, proxyNode),
 			E('td', { 'class': 'cbi-value-field', 'style': tdStyle }, costNode),
-			E('td', { 'class': 'cbi-value-field', 'style': tdStyle }, renderPeerConnections(p.conns)),
 			E('td', { 'class': 'cbi-value-field', 'style': tdStyle }, latLossNode),
 			E('td', { 'class': 'cbi-value-field', 'style': tdStyle }, trafficNode),
 			E('td', { 'class': 'cbi-value-field', 'style': tdStyle }, p.tunnel ? String(p.tunnel).trim() : '-'),
